@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta Especial - Minecraft</title>
+    <style>
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Minecraft', monospace;
+        }
+        
+        @font-face {
+            font-family: 'Minecraft';
+            src: url('https://fonts.cdnfonts.com/s/14150/Minecraftia.woff') format('woff');
+            font-display: swap;
+        }
+        
+        body {
+            background-color: #8db4d4;
+            background-image: url('https://axenthost.com/img/articles/minecraft-cherry-blossom/minecraft-cherry-blossom-biome.webp');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #5a4638;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: white;
+    text-shadow:
+        0 4px 10px rgba(0,0,0,0.55),
+        0 0 18px rgba(0,0,0,0.35);
+    letter-spacing: 2px;
+}
+        
+        h2 {
+    color: white;
+    text-shadow:
+        0 2px 6px rgba(0,0,0,0.5),
+        0 0 12px rgba(0,0,0,0.3);
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+        
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #f5f5f5;
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        /* Estilos del cofre */
+        .chest {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            margin: 0 auto 40px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            filter: drop-shadow(5px 5px 5px rgba(0,0,0,0.5));
+        }
+        
+        .chest:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Imagen del cofre — llena exactamente el cuadrado del .chest */
+        .chest-img {
+            width: 100%;
+            height: 100%;
+            object-fit: fill;
+            display: block;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* Candado flotante encima de la imagen */
+        .chest-lock-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            background-color: #d4af37;
+            border: 3px solid #b8860b;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #8b5a2b;
+            font-size: 1.4rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        /* Fallback si no hay cofre.png — muestra el cofre marrón original */
+        .chest-top {
+            position: absolute;
+            width: 100%;
+            height: 60%;
+            background-color: #c17c3a;
+            border: 4px solid #8b5a2b;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transform-origin: bottom;
+            transition: transform 0.5s;
+        }
+        
+        .chest-top.open {
+            transform: rotateX(60deg);
+        }
+        
+        .chest-bottom {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 50%;
+            background-color: #c17c3a;
+            border: 4px solid #8b5a2b;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .chest-lock {
+            width: 40px;
+            height: 40px;
+            background-color: #d4af37;
+            border: 3px solid #b8860b;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #8b5a2b;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .chest-label {
+            color: white;
+            text-shadow: 1px 1px 0 #000;
+            margin-top: 10px;
+        }
+        
+        /* Estilos del juego */
+        .game-container {
+            background-color: rgba(60, 47, 40, 0.80);
+            border: 6px solid #8b5a2b;
+            border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><rect fill="%238b5a2b" width="12" height="12"/><rect fill="%23a67c52" width="6" height="6" x="3" y="3"/></svg>') 6 stretch;
+            padding: 30px;
+            margin-bottom: 30px;
+            display: none;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.7);
+            z-index: 10;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 8px;
+            max-width: 300px;
+            margin: 20px auto;
+            background-color: #a67c52;
+            padding: 10px;
+            border: 4px solid #8b5a2b;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background-color: #d7be9b;
+            border: 3px solid #8b5a2b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            image-rendering: pixelated;
+        }
+        
+        .cell:hover {
+            background-color: #e8d4b6;
+            transform: scale(1.05);
+        }
+        
+        .cell.x {
+            color: #e74c3c;
+            text-shadow: 2px 2px 0 #7a1c0d;
+        }
+        
+        .cell.o {
+            color: #3498db;
+            text-shadow: 2px 2px 0 #1a4d7a;
+        }
+        
+        .game-message {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f1c40f;
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        /* Estilos de la carta - MEJORADO CONTRASTE */
+        .letter-container {
+            background-color: rgba(232, 184, 219, 0.7);
+            border: 6px solid #8b5a2b;
+            border-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><rect fill="%238b5a2b" width="12" height="12"/><rect fill="%23a67c52" width="6" height="6" x="3" y="3"/></svg>') 6 stretch;
+            padding: 30px;
+            display: none;
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgb(0, 0, 0);
+            image-rendering: pixelated;
+            z-index: 10;
+        }
+        
+        .letter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px dashed #8b5a2b;
+        }
+        
+        .letter-date {
+            font-style: italic;
+            color: #5a3a28;
+            font-weight: bold;
+        }
+        
+        .letter-title {
+            color: #5a3a28;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        
+        .letter-content {
+            text-align: left;
+            line-height: 1.8;
+            color: #4a2c18;
+            font-size: 1.1rem;
+        }
+        
+        .letter-signature {
+            margin-top: 30px;
+            text-align: right;
+            font-style: italic;
+            color: #5a3a28;
+            font-weight: bold;
+        }
+        
+        /* Esquinas de la carta */
+        .corner-decoration {
+            position: absolute;
+            opacity: 0.8;
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 5;
+        }
+
+        .corner-top-left {
+            top: -30px;
+            right: -40px;
+            background-image: url('esquina1.png');
+            width: 140px;
+            height: 140px;
+        }
+        
+        .corner-bottom-right {
+            bottom: -15px;
+            left: 8px;
+            background-image: url('esquina2.png');
+            width: 100px;
+            height: 170px;
+            transform: rotate(180deg);
+        }
+        
+        /* Botones */
+        .btn {
+            background-color: #7caf5c;
+            color: white;
+            border: 3px solid #5a7c3a;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            text-shadow: 1px 1px 0 #000;
+            image-rendering: pixelated;
+            font-family: 'Minecraft', monospace;
+        }
+        
+        .btn:hover {
+            background-color: #497e5e;
+            transform: translateY(-2px);
+        }
+
+        /* Reproductor de música — escritorio: esquina inferior izquierda */
+        #musicPlayer {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(43, 107, 63, 0.6);
+            border: 1.5px solid #65533e;
+            border-radius: 12px;
+            padding: 10px;
+            z-index: 100;
+            font-family: 'Minecraft', monospace;
+            color: rgb(38, 21, 21);
+            width: 235px;
+            box-shadow: 0 4px 17px rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        #albumArt {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            border: 2px solid #3b623d;
+            margin-right: 10px;
+            object-fit: cover;
+            background: #ffffff;
+        }
+
+        .music-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .song-title {
+            font-size: 0.75rem;
+            color: #68a76b;
+            line-height: 1.2;
+        }
+
+        #visualizer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 30px;
+            margin: 8px 0;
+            gap: 2px;
+        }
+
+        .visualizer-bar {
+            width: 3px;
+            background-color: #c8ffa6;
+            border-radius: 5px;
+            transition: height 0.1s ease;
+            height: 2px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background: #6d8556;
+            border-radius: 2px;
+            margin: 8px 0;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #7e703a;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: #88a18c;
+            margin-bottom: 6px;
+        }
+
+        .music-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Iconos personalizables */
+        .control-icon {
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.3));
+            --icon-color: #000000;
+            --icon-background: transparent;
+            --icon-border-radius: 0px;
+            --icon-padding: 0px;
+            background: var(--icon-background);
+            border-radius: var(--icon-border-radius);
+            padding: var(--icon-padding);
+        }
+
+        .control-icon:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.3));
+        }
+
+        .control-icon:active {
+            transform: scale(0.95);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .volume-icon {
+            width: 20px;
+            height: 20px;
+            filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.3));
+            --icon-color: #000000;
+            --icon-background: transparent;
+            --icon-border-radius: 0px;
+            --icon-padding: 0px;
+            background: var(--icon-background);
+            border-radius: var(--icon-border-radius);
+            padding: var(--icon-padding);
+        }
+
+        .control-icon path,
+        .volume-icon path {
+            fill: var(--icon-color);
+        }
+
+        .volume-slider {
+            width: 100%;
+            height: 4px;
+            background: #6d8556;
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2e4730;
+            cursor: pointer;
+            border: 2px solid #54684e;
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #080805;
+            cursor: pointer;
+            border: 7px solid #000000;
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes pixelate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pixel-animation {
+            animation: pixelate 0.5s ease-in-out;
+        }
+        
+        /* Lluvia de flores */
+        .flower-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+        
+        .flower {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            opacity: 0.7;
+            background-size: contain;
+            background-repeat: no-repeat;
+            top: -50px;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            80% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ================================================
+           MÓVIL — todo lo que cambia en pantallas pequeñas
+        ================================================ */
+        @media (max-width: 768px) {
+
+            /* FONDO: background-attachment:fixed causa colores oscuros/opacos
+               en iOS y Android (bug conocido del navegador móvil).
+               Con scroll el fondo se ve igual de vivo que en desktop. */
+            body {
+                background-attachment: scroll;
+                /* Fijar el fondo con pseudo-elemento para efecto similar a fixed */
+                padding-bottom: 90px; /* espacio para la barra de música */
+            }
+
+            /* TÍTULO */
+            h1 {
+                font-size: 1.3rem;
+                letter-spacing: 1px;
+                margin-bottom: 14px;
+                /* Mantener las mismas sombras, el tamaño era el problema */
+                text-shadow:
+    0 3px 6px rgba(0,0,0,0.55),
+    0 0 14px rgba(0,0,0,0.35);
+            }
+
+            h2 {
+                font-size: 0.95rem;
+                text-shadow:
+    0 2px 5px rgba(0,0,0,0.5),
+    0 0 10px rgba(0,0,0,0.3);
+            }
+
+            p {
+                font-size: 0.85rem;
+            }
+
+            /* COFRE — misma proporción, más pequeño */
+            .chest {
+                width: 210px;
+                height: 140px;
+                margin-bottom: 26px;
+            }
+
+            .chest-lock-overlay {
+                width: 34px;
+                height: 34px;
+                font-size: 1.1rem;
+            }
+
+            /* JUEGO */
+            .game-container {
+                padding: 18px 12px 18px;
+                margin-bottom: 20px;
+            }
+
+            .game-board {
+                max-width: 250px;
+                grid-gap: 6px;
+                padding: 8px;
+                margin: 14px auto;
+            }
+
+            .cell {
+                font-size: 2rem;
+            }
+
+            .game-message {
+                font-size: 0.95rem;
+                margin-top: 12px;
+            }
+
+            /* Botón reiniciar — bien visible, no tapado */
+            #resetGame.btn {
+                display: block;
+                margin: 16px auto 0;
+                font-size: 0.8rem;
+                padding: 10px 18px;
+            }
+
+            /* CARTA */
+            .letter-container {
+                padding: 22px 14px 22px;
+            }
+
+            .letter-content {
+                font-size: 0.85rem;
+                line-height: 1.75;
+                /* color ya es oscuro #4a2c18, sin text-shadow para que no aplaste */
+                text-shadow: none;
+            }
+
+            /* Los párrafos dentro de la carta son oscuros, quitamos sombra blanca */
+            .letter-content p {
+                color: #4a2c18;
+                text-shadow: none;
+            }
+
+            .letter-signature p {
+                color: #5a3a28;
+                text-shadow: none;
+            }
+
+            .letter-header {
+                flex-direction: column;
+                gap: 4px;
+                align-items: flex-start;
+            }
+
+            /* Esquinas decorativas: más pequeñas para no salirse de pantalla */
+            .corner-top-left {
+                width: 75px;
+                height: 75px;
+                top: -12px;
+                right: -10px;
+            }
+
+            .corner-bottom-right {
+                width: 55px;
+                height: 90px;
+                bottom: -8px;
+                left: 4px;
+            }
+
+            /* REPRODUCTOR DE MÚSICA EN MÓVIL:
+               Barra horizontal aplastada pegada al fondo de la pantalla.
+               Ancho completo, altura compacta, sin que tape ningún botón. */
+            /* REPRODUCTOR MOBILE MEJORADO */
+#musicPlayer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    padding: 12px 14px;
+
+    border-radius: 18px 18px 0 0;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: rgba(43, 107, 63, 0.88);
+    backdrop-filter: blur(10px);
+
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.45);
+}
+
+/* Portada */
+#albumArt {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: 2px solid #3f5f44;
+
+    box-shadow:
+        0 0 0 2px rgba(0,0,0,0.15),
+        0 3px 8px rgba(0,0,0,0.3);
+}
+
+/* Centro ocupa TODO */
+.music-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+/* Info canción */
+.music-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.song-title {
+    font-size: 0.72rem;
+    color: #ffffff;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Tiempo */
+.time-display {
+    font-size: 0.58rem;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 0;
+}
+
+/* Barra progreso */
+.progress-container {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+
+    background: rgba(255,255,255,0.18);
+
+    overflow: hidden;
+    margin: 0;
+}
+
+.progress-bar {
+    background: #c8ffa6;
+}
+
+/* Visualizer oculto en móvil */
+#visualizer {
+    display: none;
+}
+
+/* Controles */
+.music-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Botón play */
+.control-icon {
+    width: 34px;
+    height: 34px;
+
+    padding: 6px;
+
+    background: rgba(255,255,255,0.12);
+
+    border-radius: 10px;
+
+    backdrop-filter: blur(4px);
+}
+
+/* Volumen */
+.volume-control {
+    width: 75px;
+}
+
+.volume-icon {
+    width: 16px;
+    height: 16px;
+}
+        }
+    
+
+        /* Pantallas muy pequeñas ≤ 380px */
+        @media (max-width: 380px) {
+            h1 {
+                font-size: 1.05rem;
+            }
+
+            .chest {
+                width: 170px;
+                height: 113px;
+            }
+
+            .game-board {
+                max-width: 215px;
+            }
+
+            .volume-control {
+                display: none; /* en pantallas muy pequeñas ocultamos el volumen */
+            }
+        }
+/* =========================
+   FIX reproductor
+========================= */
+
+/* DESKTOP */
+@media (min-width: 769px) {
+
+    /* ocultar barra móvil */
+    #musicCenter .time-display,
+    #musicCenter .progress-container {
+        display: none !important;
+    }
+
+    /* mostrar desktop */
+    #desktopTime,
+    #progressContainerDesktop,
+    #visualizer {
+    display: flex !important;
+}
+
+    #musicPlayer {
+        display: block;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+    /* ocultar desktop */
+    #desktopTime,
+    #progressContainerDesktop,
+    #visualizer {
+        display: none !important;
+    }
+
+    /* mostrar móvil */
+    #musicCenter .time-display {
+        display: flex !important;
+    }
+
+    #musicCenter .progress-container {
+        display: block !important;
+    }
+}
+
+
+    </style>
+</head>
+<body>
+    <!-- Lluvia de flores -->
+    <div class="flower-rain" id="flowerRain"></div>
+    
+    <div class="container">
+        <h1>Una Carta para mi personita especial</h1>
+        
+        <!-- COFRE: imagen cofre.png ajustada al cuadrado, con candado encima -->
+        <div class="chest" id="chest">
+            <!-- Si cofre.png existe, se muestra; si no, se oculta y aparece el fallback -->
+            <img class="chest-img" id="chestImg" src="cofre.png" alt="Cofre"
+                 onerror="this.style.display='none'; document.getElementById('chestFallback').style.display='block'; document.getElementById('chestFallbackLock').style.display='flex';">
+            <!-- Fallback marrón original (oculto por defecto) -->
+            <div id="chestFallback" style="display:none; position:absolute; top:0; left:0; width:100%; height:100%;">
+                <div class="chest-top" id="chestTop">
+                    <p>Abrir cofre</p>
+                    <div class="chest-lock" id="chestFallbackLock">🔒</div>
+                </div>
+                <div class="chest-bottom">
+                    <p class="chest-label">Cartita</p>
+                </div>
+            </div>
+            <!-- Candado dorado encima de la imagen del cofre -->
+            <div class="chest-lock-overlay" id="chestLockOverlay">🔒</div>
+        </div>
+        
+        <!-- Juego del gato -->
+        <div class="game-container" id="gameContainer">
+            <h2>Completa el juego para leer la carta</h2>
+            <p>Debes conseguir tres en raya para desbloquear la carta</p>
+            <p>Tú eres X, la computadora es O</p>
+            
+            <div class="game-board" id="gameBoard">
+                <!-- Las celdas se generarán con JavaScript -->
+            </div>
+            
+            <div class="game-message" id="gameMessage"></div>
+            <button class="btn" id="resetGame">Reiniciar Juego</button>
+        </div>
+        
+        <!-- Carta -->
+        <div class="letter-container" id="letterContainer">
+            <!-- Esquinas decorativas -->
+            <div class="corner-decoration corner-top-left"></div>
+            <div class="corner-decoration corner-bottom-right"></div>
+            
+            <div class="letter-content">
+                <p>Querido Ángel,</p>
+                
+                <p>Quería tomarme un momento para agradecerte por nuestra amistad. Aunque no hablemos tanto, valoro mucho los momentos que compartimos juntos. Tu compañía es algo que aprecio profundamente, especialmente cuando podemos conversar sobre cualquier tema que se nos venga a la mente.</p>
+                
+                <p>Me encantan esas conversaciones donde compartimos nuestras experiencias, como cuando hablamos sobre esas historias paranormales que ambos hemos vivido. Me gusta que podamos hablar de cualquier tema con naturalidad y que tengamos cosas interesantes que compartir.</p>
+                
+                <p>No sé exactamente qué nos depara el futuro, pero sí sé que quiero que formes parte del mío. Me gustaría poder conocerte mejor, crear más recuerdos juntos y ver hacia dónde nos lleva este camino.</p>
+                
+                <p>Espero que esta carta te haga sonreír, porque mereces saber lo mucho que valoro tenerte en mi vida.</p>
+                
+                <div class="letter-signature">
+                    <p>Con cariño,</p>
+                    <p>Alguien que te aprecia mucho</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Música de fondo -->
+    <audio id="backgroundMusic">
+        <source src="MinecraftMusic.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Reproductor de música con visualizador -->
+    <div id="musicPlayer">
+        <!-- Portada e información -->
+        <div class="music-info">
+            <img id="albumArt" src="portada.png" alt="Portada">
+            <!-- En móvil este div se usa como columna central -->
+            <div class="music-center" id="musicCenter">
+    <div class="song-title">Minecraft - C418</div>
+    <div class="time-display">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Barra de progreso (desktop, fuera de music-info) -->
+        <div class="time-display" id="desktopTime">
+            <span id="currentTimeDesktop">0:00</span>
+            <span id="durationDesktop">0:00</span>
+        </div>
+        <div class="progress-container" id="progressContainerDesktop">
+            <div class="progress-bar" id="progressBarDesktop"></div>
+        </div>
+        
+        <!-- Visualizador de audio -->
+        <div id="visualizer">
+            <!-- Las barras se generarán con JavaScript -->
+        </div>
+        
+        <!-- Controles -->
+        <div class="music-controls">
+            <!-- Icono Play/Pause SVG -->
+            <svg class="control-icon" id="musicToggle" viewBox="0 0 24 24">
+                <path id="playIcon" d="M8 5v14l11-7z" style="display: block;"/>
+                <path id="pauseIcon" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" style="display: none;"/>
+            </svg>
+            
+            <div class="volume-control">
+                <!-- Icono Volumen SVG -->
+                <svg class="volume-icon" viewBox="0 0 24 24">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.1" value="0.8">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Detectar si es móvil
+            const isMobile = window.innerWidth <= 768;
+
+            // Elementos del DOM
+            const chest = document.getElementById('chest');
+            const chestTop = document.getElementById('chestTop');
+            const chestImg = document.getElementById('chestImg');
+            const chestLockOverlay = document.getElementById('chestLockOverlay');
+            const gameContainer = document.getElementById('gameContainer');
+            const gameBoard = document.getElementById('gameBoard');
+            const gameMessage = document.getElementById('gameMessage');
+            const resetGameBtn = document.getElementById('resetGame');
+            const letterContainer = document.getElementById('letterContainer');
+            const flowerRain = document.getElementById('flowerRain');
+            
+            // Control de música con visualizador
+            const backgroundMusic = document.getElementById('backgroundMusic');
+            const musicToggle = document.getElementById('musicToggle');
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const volumeSlider = document.getElementById('volumeSlider');
+            const visualizer = document.getElementById('visualizer');
+
+            // Seleccionar las barras de progreso correctas según pantalla
+            const progressBarEl = isMobile
+                ? document.getElementById('progressBar')
+                : document.getElementById('progressBarDesktop');
+            const progressContainerEl = isMobile
+                ? document.getElementById('progressContainer')
+                : document.getElementById('progressContainerDesktop');
+            const currentTimeEl = isMobile
+                ? document.getElementById('currentTime')
+                : document.getElementById('currentTimeDesktop');
+            const durationEl = isMobile
+                ? document.getElementById('duration')
+                : document.getElementById('durationDesktop');
+
+            let musicPlaying = false;
+            let audioContext;
+            let analyser;
+            let dataArray;
+            let bars = [];
+
+            backgroundMusic.volume = 0.8;
+
+            // Personalizar iconos
+            function personalizarIconos(config) {
+                const iconos = document.querySelectorAll('.control-icon, .volume-icon');
+                iconos.forEach(icono => {
+                    if (config.color) icono.style.setProperty('--icon-color', config.color);
+                    if (config.background) icono.style.setProperty('--icon-background', config.background);
+                    if (config.borderRadius !== undefined) icono.style.setProperty('--icon-border-radius', config.borderRadius + 'px');
+                    if (config.padding !== undefined) icono.style.setProperty('--icon-padding', config.padding + 'px');
+                });
+            }
+
+            personalizarIconos({
+                color: '#ffffff',
+                background: '#7caf5c',
+                borderRadius: 8,
+                padding: 4
+            });
+
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+
+            function updateProgress() {
+                if (backgroundMusic.duration) {
+                    const percent = (backgroundMusic.currentTime / backgroundMusic.duration) * 100;
+                    progressBarEl.style.width = `${percent}%`;
+                    // Actualizar ambos spans (móvil y desktop) por si acaso
+                    document.getElementById('currentTime').textContent = formatTime(backgroundMusic.currentTime);
+                    document.getElementById('duration').textContent = formatTime(backgroundMusic.duration);
+                    document.getElementById('currentTimeDesktop').textContent = formatTime(backgroundMusic.currentTime);
+                    document.getElementById('durationDesktop').textContent = formatTime(backgroundMusic.duration);
+                    document.getElementById('progressBar').style.width = `${percent}%`;
+                    document.getElementById('progressBarDesktop').style.width = `${percent}%`;
+                }
+            }
+
+            progressContainerEl.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const percent = (e.clientX - rect.left) / rect.width;
+                backgroundMusic.currentTime = percent * backgroundMusic.duration;
+            });
+
+            function createVisualizerBars() {
+                visualizer.innerHTML = '';
+                bars = [];
+                for (let i = 0; i < 20; i++) {
+                    const bar = document.createElement('div');
+                    bar.className = 'visualizer-bar';
+                    bar.style.height = '2px';
+                    visualizer.appendChild(bar);
+                    bars.push(bar);
+                }
+            }
+
+            function setupAudioAnalysis() {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    analyser = audioContext.createAnalyser();
+                    const source = audioContext.createMediaElementSource(backgroundMusic);
+                    source.connect(analyser);
+                    analyser.connect(audioContext.destination);
+                    analyser.fftSize = 64;
+                    dataArray = new Uint8Array(analyser.frequencyBinCount);
+                    createVisualizerBars();
+                    updateVisualizer();
+                } catch (e) {
+                    console.log('Audio analysis not supported:', e);
+                }
+            }
+
+            function updateVisualizer() {
+                if (!analyser) return;
+                analyser.getByteFrequencyData(dataArray);
+                for (let i = 0; i < bars.length; i++) {
+                    const value = dataArray[Math.floor(i * 1.5)] || 0;
+                    const height = Math.max(2, (value / 255) * 30);
+                    bars[i].style.height = `${height}px`;
+                    const intensity = value / 255;
+                    bars[i].style.backgroundColor = intensity > 0.7 ? '#f1c40f' : intensity > 0.4 ? '#7caf5c' : '#5a7c3a';
+                }
+                requestAnimationFrame(updateVisualizer);
+            }
+
+            musicToggle.addEventListener('click', function() {
+                if (musicPlaying) {
+                    backgroundMusic.pause();
+                    playIcon.style.display = 'block';
+                    pauseIcon.style.display = 'none';
+                    musicPlaying = false;
+                } else {
+                    backgroundMusic.play().catch(e => console.log('Error al reproducir:', e));
+                    playIcon.style.display = 'none';
+                    pauseIcon.style.display = 'block';
+                    musicPlaying = true;
+                    if (!audioContext) setupAudioAnalysis();
+                }
+            });
+
+            volumeSlider.addEventListener('input', function() {
+                backgroundMusic.volume = parseFloat(this.value);
+            });
+
+            backgroundMusic.addEventListener('timeupdate', updateProgress);
+
+            document.body.addEventListener('click', function initMusic() {
+                if (!musicPlaying && !audioContext) {
+                    backgroundMusic.play().catch(e => console.log('Autoplay falló:', e));
+                    playIcon.style.display = 'none';
+                    pauseIcon.style.display = 'block';
+                    musicPlaying = true;
+                    setupAudioAnalysis();
+                }
+            }, { once: true });
+            
+            // Crear lluvia de flores
+            function createFlowerRain() {
+                const flowers = ['flor1.png', 'flor2.png', 'flor3.png', 'flor4.png'];
+                for (let i = 0; i < 20; i++) {
+                    flowers.forEach(flower => {
+                        const flowerElement = document.createElement('div');
+                        flowerElement.classList.add('flower');
+                        flowerElement.style.backgroundImage = `url(${flower})`;
+                        flowerElement.style.left = Math.random() * 100 + 'vw';
+                        flowerElement.style.animationDuration = (15 + Math.random() * 15) + 's';
+                        flowerElement.style.animationDelay = Math.random() * 10 + 's';
+                        flowerElement.style.width = (30 + Math.random() * 30) + 'px';
+                        flowerElement.style.height = (30 + Math.random() * 30) + 'px';
+                        flowerRain.appendChild(flowerElement);
+                    });
+                }
+            }
+            
+            // Variables del juego
+            let currentPlayer = 'X';
+            let gameState = ['', '', '', '', '', '', '', '', ''];
+            let gameActive = true;
+            const winningConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            
+            function initializeGame() {
+                gameBoard.innerHTML = '';
+                for (let i = 0; i < 9; i++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.setAttribute('data-index', i);
+                    cell.addEventListener('click', handleCellClick);
+                    gameBoard.appendChild(cell);
+                }
+                gameState = ['', '', '', '', '', '', '', '', ''];
+                gameActive = true;
+                gameMessage.textContent = 'Tu turno (X)';
+            }
+            
+            function handleCellClick(event) {
+                const clickedCell = event.target;
+                const cellIndex = parseInt(clickedCell.getAttribute('data-index'));
+                if (gameState[cellIndex] !== '' || !gameActive || currentPlayer !== 'X') return;
+                clickedCell.classList.add('pixel-animation');
+                setTimeout(() => clickedCell.classList.remove('pixel-animation'), 500);
+                gameState[cellIndex] = currentPlayer;
+                clickedCell.textContent = currentPlayer;
+                clickedCell.classList.add(currentPlayer.toLowerCase());
+                if (checkResult()) return;
+                currentPlayer = 'O';
+                gameMessage.textContent = 'Turno de la computadora (O)';
+                setTimeout(computerMove, 800);
+            }
+            
+            function computerMove() {
+                if (!gameActive) return;
+                let move = findWinningMove('O');
+                if (move === -1) move = findWinningMove('X');
+                if (move === -1 && gameState[4] === '') move = 4;
+                if (move === -1) {
+                    const corners = [0, 2, 6, 8].filter(i => gameState[i] === '');
+                    if (corners.length > 0) move = corners[Math.floor(Math.random() * corners.length)];
+                }
+                if (move === -1) {
+                    const available = gameState.map((c, i) => c === '' ? i : -1).filter(i => i !== -1);
+                    if (available.length > 0) move = available[Math.floor(Math.random() * available.length)];
+                }
+                if (move !== -1) {
+                    const cell = gameBoard.children[move];
+                    gameState[move] = 'O';
+                    cell.textContent = 'O';
+                    cell.classList.add('o');
+                    cell.classList.add('pixel-animation');
+                    setTimeout(() => cell.classList.remove('pixel-animation'), 500);
+                    checkResult();
+                    if (gameActive) {
+                        currentPlayer = 'X';
+                        gameMessage.textContent = 'Tu turno (X)';
+                    }
+                }
+            }
+            
+            function findWinningMove(player) {
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const [a, b, c] = winningConditions[i];
+                    const line = [gameState[a], gameState[b], gameState[c]];
+                    if (line.filter(x => x === player).length === 2 && line.filter(x => x === '').length === 1) {
+                        return winningConditions[i][line.indexOf('')];
+                    }
+                }
+                return -1;
+            }
+            
+            function checkResult() {
+                let roundWon = false;
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const [a, b, c] = winningConditions[i];
+                    if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                        roundWon = true;
+                        break;
+                    }
+                }
+                if (roundWon) {
+                    gameMessage.textContent = currentPlayer === 'X' ? '¡Has ganado!' : 'La computadora ha ganado';
+                    gameActive = false;
+                    if (currentPlayer === 'X') {
+                        setTimeout(() => {
+                            gameContainer.style.display = 'none';
+                            letterContainer.style.display = 'block';
+                            letterContainer.classList.add('fade-in');
+                        }, 1500);
+                    }
+                    return true;
+                }
+                if (!gameState.includes('')) {
+                    gameMessage.textContent = '¡Empate!';
+                    gameActive = false;
+                    return true;
+                }
+                return false;
+            }
+            
+            // Abrir el cofre
+            chest.addEventListener('click', function() {
+                // Si hay imagen del cofre, animación simple de fade
+                if (chestImg && chestImg.style.display !== 'none') {
+                    chestLockOverlay.style.transition = 'opacity 0.3s';
+                    chestLockOverlay.style.opacity = '0';
+                } else {
+                    // Fallback: animación original del chest-top
+                    chestTop && chestTop.classList.add('open');
+                }
+                chest.style.transition = 'transform 0.3s ease, opacity 0.5s ease';
+                chest.style.transform = 'scale(1.06)';
+                setTimeout(() => { chest.style.opacity = '0'; }, 250);
+                setTimeout(() => {
+                    chest.style.display = 'none';
+                    gameContainer.style.display = 'block';
+                    gameContainer.classList.add('fade-in');
+                    initializeGame();
+                }, 750);
+            });
+            
+            resetGameBtn.addEventListener('click', function() {
+                initializeGame();
+                currentPlayer = 'X';
+                gameMessage.textContent = 'Tu turno (X)';
+            });
+            
+            chest.classList.add('float');
+            createFlowerRain();
+        });
+    </script>
+</body>
+</html>
